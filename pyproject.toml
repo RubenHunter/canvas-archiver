@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "canvas-tools"
+version = "1.0.0"
+description = "Archive Canvas LMS courses — files, Google Drive links, and Google Drive content — with module-level organization."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+authors = [
+    { name = "RubenHunter" },
+]
+keywords = ["canvas", "lms", "archive", "google-drive", "education"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Education",
+    "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+]
+dependencies = [
+    "requests",
+    "google-api-python-client",
+    "google-auth-oauthlib",
+    "google-auth-httplib2",
+]
+
+[project.urls]
+Homepage = "https://github.com/RubenHunter/canvas-archiver"
+Repository = "https://github.com/RubenHunter/canvas-archiver"
+Issues = "https://github.com/RubenHunter/canvas-archiver/issues"
+
+[project.scripts]
+canvas-archive = "canvas_archiver:main"
+canvas-gdrive = "gdrive_downloader:main"

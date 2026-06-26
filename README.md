@@ -1,5 +1,7 @@
 # Canvas Tools
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 Archive all your Canvas LMS courses — files, Google Drive links, and Google Drive content — with module-level organization.
 
 - [Quick Start](#quick-start)
@@ -7,15 +9,44 @@ Archive all your Canvas LMS courses — files, Google Drive links, and Google Dr
 - [Google Drive Setup](#google-drive-setup) (optional)
 - [Usage](#usage)
 - [Output Structure](#output-structure)
+- [License](#license)
 
 ---
 
 ## Quick Start
 
+### Installation
+
 ```bash
+# Clone the repo
+git clone https://github.com/RubenHunter/canvas-archiver.git
+cd canvas-archiver
+
+# Create virtual environment and install dependencies
 python3 -m venv .venv
 .venv/bin/pip install requests google-api-python-client google-auth-oauthlib google-auth-httplib2
 ```
+
+Or install via pip:
+```bash
+pip install git+https://github.com/RubenHunter/canvas-archiver.git
+```
+
+### Configuring Output Directory
+
+By default, archives are saved to `./archive` in your current directory. Change this with the `--output` flag:
+
+```bash
+# Canvas archiver
+.venv/bin/python canvas_archiver.py --api-key TOKEN --output ~/Documents/CanvasBackup
+
+# Google Drive downloader (must point to same directory)
+.venv/bin/python gdrive_downloader.py --dir ~/Documents/CanvasBackup
+```
+
+Both tools must use the same output directory so the Drive downloader can find the links extracted by the Canvas archiver.
+
+### Usage
 
 **Minimal** (Canvas files + link extraction only):
 ```bash
@@ -28,6 +59,12 @@ python3 -m venv .venv
 # 2. Run
 .venv/bin/python canvas_archiver.py --api-key YOUR_CANVAS_TOKEN
 .venv/bin/python gdrive_downloader.py
+```
+
+**Custom output directory** (default is `./archive`):
+```bash
+.venv/bin/python canvas_archiver.py --api-key YOUR_CANVAS_TOKEN --output ~/MyArchive
+.venv/bin/python gdrive_downloader.py --dir ~/MyArchive
 ```
 
 ---
@@ -118,3 +155,9 @@ archive/
 ```
 
 Symlinks are relative — moving the entire `archive/` folder anywhere preserves them.
+
+---
+
+## License
+
+[MIT](LICENSE)

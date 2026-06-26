@@ -373,8 +373,8 @@ def main():
     global CREDENTIALS_PATH, TOKEN_PATH, MANIFEST_PATH, SHARED_DIR
 
     parser = argparse.ArgumentParser(description='Download Google Drive files from Canvas archive links')
-    parser.add_argument('--dir', default='/home/ruben/Documents/Canvas_Archive',
-                        help='Canvas archive base directory')
+    parser.add_argument('--dir', default='./archive',
+                        help='Canvas archive base directory (default: ./archive)')
     parser.add_argument('--dry-run', action='store_true',
                         help='Parse links only, show summary, no downloads')
     parser.add_argument('--force', action='store_true',

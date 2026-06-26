@@ -265,7 +265,8 @@ def main():
     parser = argparse.ArgumentParser(description='Archive Canvas courses')
     parser.add_argument('--api-key', required=True)
     parser.add_argument('--canvas-url', default='https://canvas.kdg.be')
-    parser.add_argument('--output', default='/home/ruben/Documents/Canvas_Archive')
+    parser.add_argument('--output', default='./archive',
+                        help='Output directory (default: ./archive)')
     
     args = parser.parse_args()
     

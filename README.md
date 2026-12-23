@@ -59,7 +59,7 @@ whole folder together when you move it.
 With Python 3.10 or newer:
 
 ```bash
-pip install git+https://github.com/RubenHunter/canvas-archiver.git
+pip install git+https://github.com/RubenHunter/canvas-archiver.git@main
 
 canvas-archiver                                         # the app
 canvas-archive --canvas-url https://canvas.school.edu --list

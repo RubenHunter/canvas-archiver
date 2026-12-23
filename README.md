@@ -1,163 +1,78 @@
-# Canvas Tools
+# Canvas Archiver
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![CI](https://github.com/RubenHunter/canvas-archiver/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RubenHunter/canvas-archiver/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/RubenHunter/canvas-archiver)](https://github.com/RubenHunter/canvas-archiver/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Archive all your Canvas LMS courses — files, Google Drive links, and Google Drive content — with module-level organization.
+Keep your Canvas courses after you lose access. Canvas Archiver saves files, pages,
+assignments and linked Google Drive files to your own computer.
 
-- [Quick Start](#quick-start)
-- [Canvas API Token](#canvas-api-token)
-- [Google Drive Setup](#google-drive-setup) (optional)
-- [Usage](#usage)
-- [Output Structure](#output-structure)
-- [License](#license)
+![Choosing which courses to save](docs/screenshot.png)
 
----
+## Download
 
-## Quick Start
+| | |
+|---|---|
+| Windows | [CanvasArchiver-Windows.exe](https://github.com/RubenHunter/canvas-archiver/releases/latest/download/CanvasArchiver-Windows.exe) |
+| macOS (Apple silicon) | [CanvasArchiver-macOS.zip](https://github.com/RubenHunter/canvas-archiver/releases/latest/download/CanvasArchiver-macOS.zip) |
+| Linux | [CanvasArchiver-Linux.tar.gz](https://github.com/RubenHunter/canvas-archiver/releases/latest/download/CanvasArchiver-Linux.tar.gz) |
 
-### Installation
+Open it, and the app appears in your browser. Everything stays on your computer.
+
+The apps are not signed, because certificates cost money. Your computer will warn you the
+first time. On Windows, choose **More info**, then **Run anyway**. On macOS, open
+**System Settings → Privacy & Security** and choose **Open Anyway**. You can check a
+download against `SHA256SUMS.txt` in the release.
+
+## Use it
+
+1. Create an access token in Canvas: **Account → Settings → New Access Token**.
+2. Enter your school's Canvas address and the token.
+3. Choose your courses and a folder, and start the download.
+4. Optional: continue to Google Drive to save linked Docs, Slides, Sheets and files. The app
+   guides you through the one-time Google setup.
+
+Run it again on the same folder to get only new and changed files. When a teacher replaces a
+file, your old version is kept as `name (older copy)`.
+
+**What is not saved:** quizzes, grades, discussions, announcements, your submissions, and
+files in Google Drive folder links. Only archive material you are allowed to keep.
+
+## What you get
+
+```
+Canvas archive/
+├── Databases [1234]/
+│   ├── Files/Week 1/slides.pdf
+│   ├── Pages/Week 1/Introduction.html
+│   ├── Assignments/Project.html
+│   ├── GoogleDrive_Links/Week 1.txt      links to Google and videos
+│   └── GoogleDrive_Files/Week 1/notes.docx
+└── _shared_files/                        Google files, stored once
+```
+
+On macOS and Linux, `GoogleDrive_Files` contains links to `_shared_files`, so keep the
+whole folder together when you move it.
+
+## Command line
+
+With Python 3.10 or newer:
 
 ```bash
-# Clone the repo
-git clone https://github.com/RubenHunter/canvas-archiver.git
-cd canvas-archiver
+pip install git+https://github.com/RubenHunter/canvas-archiver.git@main
 
-# Create virtual environment and install dependencies
-python3 -m venv .venv
-.venv/bin/pip install requests google-api-python-client google-auth-oauthlib google-auth-httplib2
+canvas-archiver                                         # the app
+canvas-archive --canvas-url https://canvas.school.edu --list
+canvas-archive --canvas-url https://canvas.school.edu --course 1234 --output archive
+canvas-gdrive --dir archive                             # after canvas-archive
 ```
 
-Or install via pip:
-```bash
-pip install git+https://github.com/RubenHunter/canvas-archiver.git
-```
+Set the `CANVAS_API_KEY` environment variable, or type the token when asked. For
+`canvas-gdrive`, do the Google setup in the app once, or put your `credentials.json` in the
+folder where you run the command.
 
-### Configuring Output Directory
+## Contributing
 
-By default, archives are saved to `./archive` in your current directory. Change this with the `--output` flag:
+Ideas, bug reports and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-```bash
-# Canvas archiver
-.venv/bin/python canvas_archiver.py --api-key TOKEN --output ~/Documents/CanvasBackup
-
-# Google Drive downloader (must point to same directory)
-.venv/bin/python gdrive_downloader.py --dir ~/Documents/CanvasBackup
-```
-
-Both tools must use the same output directory so the Drive downloader can find the links extracted by the Canvas archiver.
-
-### Usage
-
-**Minimal** (Canvas files + link extraction only):
-```bash
-.venv/bin/python canvas_archiver.py --api-key YOUR_CANVAS_TOKEN
-```
-
-**Full** (also download Google Drive content):
-```bash
-# 1. Do the Google Drive Setup below first, get credentials.json
-# 2. Run
-.venv/bin/python canvas_archiver.py --api-key YOUR_CANVAS_TOKEN
-.venv/bin/python gdrive_downloader.py
-```
-
-**Custom output directory** (default is `./archive`):
-```bash
-.venv/bin/python canvas_archiver.py --api-key YOUR_CANVAS_TOKEN --output ~/MyArchive
-.venv/bin/python gdrive_downloader.py --dir ~/MyArchive
-```
-
----
-
-## Canvas API Token
-
-1. Log into Canvas → **Account** (top-left avatar) → **Settings**
-2. Scroll to **Approved Integrations** → **New Access Token**
-3. Set purpose (anything, e.g. "archive") → **Generate Token**
-4. Copy the long string — you won't see it again
-
-Default Canvas URL is `https://canvas.kdg.be`. Override with:
-```bash
-.venv/bin/python canvas_archiver.py --canvas-url https://canvas.yourschool.edu --api-key TOKEN
-```
-
----
-
-## Google Drive Setup
-
-Skip if you only want Canvas-hosted files and Google Drive link lists.
-
-1. Go to [Google Cloud Console](https://console.cloud.google.com)
-2. Create a project (e.g. "canvas-archiver")
-3. Go to **APIs & Services** → **Library** → search "Google Drive API" → **Enable**
-4. Go to **Credentials** → **Create Credentials** → **OAuth client ID**
-5. Configure consent screen:
-   - User type: **External** → Create
-   - App name: `Canvas Archiver`, email: yours → Save and Continue
-   - Add scopes: search `drive.readonly`, check `../auth/drive.readonly` → Save and Continue
-   - Test users: **Add Users** → your email → Save and Continue
-6. Back to Credentials → **Create OAuth client ID** → **Desktop app** → Create
-7. **Download JSON** → rename to `credentials.json` → place in this directory
-8. First run opens browser for login — token cached as `token.pickle`
-
----
-
-## Usage
-
-### `canvas_archiver.py`
-
-```
-.venv/bin/python canvas_archiver.py \
-  --api-key YOUR_CANVAS_TOKEN \
-  --canvas-url https://canvas.yourschool.edu \
-  --output ./archive
-```
-
-Downloads all Canvas files to `{Course}/Files/{Module}/` and extracts external links to `{Course}/GoogleDrive_Links/{Module}.txt`.
-
-Re-run safe — skips already-downloaded files.
-
-### `gdrive_downloader.py`
-
-```
-.venv/bin/python gdrive_downloader.py --dir ./archive
-```
-
-Downloads all Google Drive links found by `canvas_archiver.py`. Docs → `.docx`, Slides → `.pptx`, Sheets → `.xlsx`. Files deduplicated in `_shared_files/`, symlinked from `{Course}/GoogleDrive_Files/{Module}/`.
-
-| Flag | Purpose |
-|------|---------|
-| `--dry-run` | Parse links, show summary, no downloads |
-| `--force` | Re-download everything, ignore manifest |
-| `--delay 1.0` | Seconds between API calls (default 0.5) |
-| `--dir PATH` | Archive directory (default current dir) |
-
-Re-run safe — manifest tracks downloaded files, skips on next run.
-
----
-
-## Output Structure
-
-```
-archive/
-├── {Course Name} [ID]/
-│   ├── Files/
-│   │   ├── Module 1/
-│   │   │   └── lecture.pdf
-│   │   └── Module 2/
-│   │       └── slides.pdf
-│   ├── GoogleDrive_Links/
-│   │   └── Module 1.txt           ← extracted URLs
-│   └── GoogleDrive_Files/
-│       └── Module 1/
-│           └── slides.pptx  →  ../../../../_shared_files/{id}/slides.pptx
-└── _shared_files/                 ← deduplicated downloads (symlink targets)
-```
-
-Symlinks are relative — moving the entire `archive/` folder anywhere preserves them.
-
----
-
-## License
-
-[MIT](LICENSE)
+This project is not affiliated with Instructure or Google.

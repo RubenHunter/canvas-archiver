@@ -1,0 +1,64 @@
+name: Package
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: Windows }
+          - { os: macos-latest, name: macOS }
+          - { os: ubuntu-22.04, name: Linux }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.13" }
+      - run: pip install -e ".[dev]"
+      - name: Build
+        run: >
+          pyinstaller --noconfirm --clean --name CanvasArchiver --collect-data canvas_archiver
+          ${{ runner.os == 'macOS' && '--onedir --windowed' || '--onefile' }}
+          ${{ runner.os == 'Windows' && '--windowed' || '' }}
+          packaging/entry.py
+      - name: Pack and test
+        run: |
+          mkdir out
+          case "$RUNNER_OS" in
+            Windows)
+              powershell -Command "exit (Start-Process dist/CanvasArchiver.exe --self-test -Wait -PassThru).ExitCode"
+              cp dist/CanvasArchiver.exe out/CanvasArchiver-Windows.exe ;;
+            macOS)
+              dist/CanvasArchiver.app/Contents/MacOS/CanvasArchiver --self-test
+              ditto -c -k --keepParent dist/CanvasArchiver.app out/CanvasArchiver-macOS.zip ;;
+            Linux)
+              dist/CanvasArchiver --self-test
+              tar -czf out/CanvasArchiver-Linux.tar.gz -C dist CanvasArchiver ;;
+          esac
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-${{ matrix.name }}
+          path: out/*
+          if-no-files-found: error
+          retention-days: 7
+
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.13" }
+      - run: pip install build && python -m build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: app-python, path: dist/*, if-no-files-found: error, retention-days: 7 }

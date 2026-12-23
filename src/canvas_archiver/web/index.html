@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canvas Archiver</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <p class="brand">Canvas Archiver <small id="version"></small></p>
+    <ol class="steps">
+      <li data-n="1" aria-current="step">Connect</li>
+      <li data-n="2">Choose courses</li>
+      <li data-n="3">Download</li>
+      <li data-n="4">Google Drive</li>
+    </ol>
+    <button id="quit" class="quiet" type="button">Quit app</button>
+  </header>
+
+  <main>
+    <section id="connect" data-step="1">
+      <h1 tabindex="-1">Keep a copy of your courses</h1>
+      <p class="lead">Files, pages, assignments and links from Canvas are saved on this computer. Nothing is sent anywhere else.</p>
+      <div class="panel">
+        <div class="field">
+          <label class="title" for="url">Canvas address of your school</label>
+          <input id="url" type="url" autocomplete="url" spellcheck="false" placeholder="https://canvas.school.edu">
+        </div>
+        <div class="field">
+          <label class="title" for="token">Access token</label>
+          <input id="token" type="password" autocomplete="off" spellcheck="false" aria-describedby="token-hint">
+          <p class="hint" id="token-hint">Works like a password. It is forgotten when you quit the app.</p>
+        </div>
+        <p class="error" role="alert"></p>
+      </div>
+      <button id="connect-go" class="primary" type="button">Connect</button>
+      <div class="panel">
+        <details>
+          <summary>How do I get an access token?</summary>
+          <ol class="guide">
+            <li>Open Canvas and go to <strong>Account</strong>, then <strong>Settings</strong>.</li>
+            <li>Under <strong>Approved Integrations</strong>, choose <strong>New Access Token</strong>.</li>
+            <li>Type any purpose, such as “archive”, and pick an end date of tomorrow.</li>
+            <li>Choose <strong>Generate Token</strong>, then copy the long text and paste it above.</li>
+          </ol>
+          <p class="hint">No such button? Your school has turned access tokens off.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="courses" data-step="2" hidden>
+      <h1 tabindex="-1">Which courses do you want to keep?</h1>
+      <div class="panel">
+        <div class="row">
+          <input id="filter" type="search" aria-label="Filter courses" placeholder="Filter by name or term">
+          <button id="select-all" type="button">Select none</button>
+        </div>
+        <ul id="course-list" class="list"></ul>
+        <p id="course-count" class="hint" aria-live="polite"></p>
+      </div>
+      <div class="panel">
+        <label class="title" for="folder">Save in</label>
+        <div class="row">
+          <input id="folder" type="text" spellcheck="false">
+          <button type="button" data-browse="folder">Browse…</button>
+        </div>
+        <p class="hint">Used this folder before? Only new and changed files are downloaded.</p>
+      </div>
+      <p class="error" role="alert"></p>
+      <div class="row">
+        <button id="archive-go" class="primary" type="button">Download courses</button>
+        <button id="courses-back" class="quiet" type="button">Back</button>
+      </div>
+    </section>
+
+    <section id="progress" data-step="3" hidden>
+      <h1 id="progress-title" tabindex="-1">Downloading</h1>
+      <p id="progress-current" class="lead"></p>
+      <div class="panel">
+        <progress id="bar" aria-label="Progress"></progress>
+        <dl class="numbers">
+          <div><dt id="n-done-label">Courses</dt><dd id="n-done">0</dd></div>
+          <div><dt>Downloaded</dt><dd id="n-downloaded">0</dd></div>
+          <div><dt>Already had</dt><dd id="n-skipped">0</dd></div>
+        </dl>
+      </div>
+      <p class="error" role="alert"></p>
+      <div id="problems" class="panel" hidden>
+        <h2 id="problems-title"></h2>
+        <ul id="problems-list" class="list"></ul>
+      </div>
+      <div class="row">
+        <button id="stop" type="button">Stop</button>
+        <button id="open-folder" class="primary" type="button" hidden>Open folder</button>
+        <button id="to-drive" type="button" hidden>Continue to Google Drive</button>
+        <button id="again" class="quiet" type="button" hidden>Choose other courses</button>
+      </div>
+      <div class="panel">
+        <details>
+          <summary>Details</summary>
+          <div id="log" class="log" tabindex="0" aria-label="Log"></div>
+        </details>
+      </div>
+    </section>
+
+    <section id="drive" data-step="4" hidden>
+      <h1 tabindex="-1">Google Drive files</h1>
+      <p id="drive-count" class="lead"></p>
+      <div id="old-token" class="notice" hidden>
+        <p>An earlier version saved your Google login inside this archive. It is no longer used. Delete this file before you share the folder:</p>
+        <p><code id="old-token-path"></code></p>
+      </div>
+      <div id="drive-setup" class="panel">
+        <h2>One-time setup</h2>
+        <p>Google requires your own free project before an app may read your files.</p>
+        <ol class="guide">
+          <li>Open <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud</a> and create a project with any name.</li>
+          <li>Enable the <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a>.</li>
+          <li>Set up the <a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener">consent screen</a>: audience <strong>External</strong>, and add your own address as a test user.</li>
+          <li>Create a <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">client</a> of type <strong>Desktop app</strong> and download its JSON file.</li>
+          <li>Choose that file here:</li>
+        </ol>
+        <p><input id="credentials" type="file" accept=".json,application/json" aria-label="Google credentials file"></p>
+      </div>
+      <p class="error" role="alert"></p>
+      <div class="row">
+        <button id="drive-go" class="primary" type="button">Sign in and download</button>
+        <button id="drive-back" class="quiet" type="button">Back</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="picker" aria-labelledby="picker-title">
+  <h2 id="picker-title">Choose a folder</h2>
+  <p class="hint"><code id="picker-path"></code></p>
+  <ul id="picker-list" class="list"></ul>
+  <p class="error" role="alert"></p>
+  <p></p>
+  <div class="row">
+    <button id="picker-use" class="primary" type="button">Use this folder</button>
+    <button id="picker-cancel" type="button">Cancel</button>
+  </div>
+</dialog>
+</body>
+</html>

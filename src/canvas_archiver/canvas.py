@@ -347,12 +347,14 @@ class CourseArchiver:
         size = info.get("size")
         if size is None or self._rel(target) in self.state:
             return
+        # Windows and macOS ignore case in file names, so compare without it.
+        tracked = {rel.lower() for rel in self.state}
         raw = info.get("filename") or ""
         old_names = {target.name, safe_name(raw), safe_name(unquote_plus(raw))}
         for folder in (target.parent, self.dir / "Files"):
             for name in old_names:
                 old = folder / name
-                if self._rel(old) in self.state or not old.is_file():
+                if self._rel(old).lower() in tracked or not old.is_file():
                     continue
                 if old.stat().st_size == size and (old == target or not target.exists()):
                     target.parent.mkdir(parents=True, exist_ok=True)

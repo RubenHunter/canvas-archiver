@@ -1,0 +1,29 @@
+name: Release pull request
+
+# Keeps one pull request open from dev to main and asks the owner to review it.
+on:
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency: release-pr
+
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+    steps:
+      - run: |
+          ahead=$(gh api "repos/$GH_REPO/compare/main...dev" --jq '.files | length')
+          open=$(gh pr list --base main --head dev --state open --json number --jq length)
+          if [ "$ahead" = 0 ] || [ "$open" != 0 ]; then exit 0; fi
+          gh pr create --base main --head dev --title "Release: dev to main" \
+            --assignee "$OWNER" --reviewer "$OWNER" --body "Everything that was merged into \`dev\` since the last release.
+
+          Merge this with **Create a merge commit**. If \`__version__\` changed, merging publishes a new release with downloads."
